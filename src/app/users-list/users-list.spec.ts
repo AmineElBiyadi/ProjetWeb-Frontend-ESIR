@@ -18,4 +18,9 @@ describe('UsersList', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should render one row per user', () => {
+    const rows = (fixture.nativeElement as HTMLElement).querySelectorAll('tr.mat-mdc-row');
+    expect(rows.length).toBe(component.dataSource().length);
+  });
 });
