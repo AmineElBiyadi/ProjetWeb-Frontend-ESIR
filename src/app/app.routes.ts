@@ -3,6 +3,7 @@ import { Login } from './login/login';
 import { Layout } from './layout/layout';
 import { UsersList } from './users-list/users-list';
 import { authGuard, guestGuard } from './guards/auth-guard';
+import { UserDetail } from './user-detail/user-detail';
 
 export const routes: Routes = [
   { path: 'login', component: Login, canActivate: [guestGuard] },
@@ -12,6 +13,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: 'users', component: UsersList },
+      { path: 'users/:id', component: UserDetail },
       { path: '', redirectTo: 'users', pathMatch: 'full' },
     ],
   },

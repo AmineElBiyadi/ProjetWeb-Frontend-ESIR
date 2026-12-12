@@ -1,0 +1,49 @@
+<a mat-button routerLink="/users" class="back">
+  <mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon>
+  Back to users
+</a>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+} @else if (user(); as user) {
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-icon matCardAvatar fontSet="material-symbols-outlined" class="avatar">person</mat-icon>
+      <mat-card-title>{{ user.firstname }} {{ user.lastname }}</mat-card-title>
+      <mat-card-subtitle>User #{{ user.id }}</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <dl class="info">
+        <dt>Last name</dt>
+        <dd>{{ user.lastname }}</dd>
+        <dt>First name</dt>
+        <dd>{{ user.firstname }}</dd>
+        <dt>Age</dt>
+        <dd>{{ user.age }}</dd>
+      </dl>
+    </mat-card-content>
+  </mat-card>
+
+  <h2>Associations ({{ associations().length }})</h2>
+
+  @if (associations().length === 0) {
+    <p class="empty">This user is not a member of any association.</p>
+  } @else {
+    <mat-nav-list>
+      @for (association of associations(); track association.id) {
+        <a mat-list-item [routerLink]="['/associations', association.id]">
+          <mat-icon matListItemIcon fontSet="material-symbols-outlined">groups</mat-icon>
+          <span matListItemTitle>{{ association.name }}</span>
+          <span matListItemLine>
+            <mat-chip-set>
+              <mat-chip>{{ roleIn(association) }}</mat-chip>
+            </mat-chip-set>
+          </span>
+        </a>
+      }
+    </mat-nav-list>
+  }
+}

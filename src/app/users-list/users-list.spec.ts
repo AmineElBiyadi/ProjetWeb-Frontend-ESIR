@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UsersList } from './users-list';
 import { UserService } from '../services/user';   
 import { User } from '../models/user';
+import { Router ,provideRouter } from '@angular/router';
 
 describe('UsersList', () => {
   let component: UsersList;
@@ -17,7 +18,10 @@ describe('UsersList', () => {
   async function setup(): Promise<void> {
     await TestBed.configureTestingModule({
       imports: [UsersList],
-      providers: [{ provide: UserService, useValue: userServiceMock }],
+      providers: [
+        provideRouter([]),
+        { provide: UserService, useValue: userServiceMock , },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UsersList);
@@ -73,5 +77,12 @@ describe('UsersList', () => {
     await setup();
     expect(component.errorMessage()).toContain('Could not load');
     expect((fixture.nativeElement as HTMLElement).querySelector('.error')).not.toBeNull();
+  });
+
+  it('should open the user detail page when a row is clicked', async () => {
+    await setup();
+    const navigateSpy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    (rows()[0] as HTMLElement).click();
+    expect(navigateSpy).toHaveBeenCalledWith(['/users', 1]);
   });
 });

@@ -7,6 +7,7 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { User } from '../models/user';
 import { UserService } from '../services/user';   
+import { Router } from '@angular/router';
 
 @Component({
   imports: [
@@ -24,6 +25,7 @@ import { UserService } from '../services/user';
 export class UsersList implements OnInit, AfterViewInit {
   private readonly userService = inject(UserService);
   private readonly sort = viewChild.required(MatSort);
+  private readonly router = inject(Router);
 
   readonly displayedColumns: string[] = ['id', 'lastname', 'firstname', 'age'];
   readonly dataSource = new MatTableDataSource<User>([]);
@@ -32,6 +34,10 @@ export class UsersList implements OnInit, AfterViewInit {
   readonly errorMessage = signal('');
   readonly filter = signal('');
 
+  openUser(user: User): void {
+    this.router.navigate(['/users', user.id]);
+  }
+  
   async ngOnInit(): Promise<void> {
     try {
       this.dataSource.data = await this.userService.getAll();

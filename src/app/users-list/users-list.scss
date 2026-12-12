@@ -37,3 +37,12 @@ table {
 .error {
   color: var(--mat-sys-error);
 }
+
+.clickable {
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--mat-sys-surface-container-high);
+  }
+}
