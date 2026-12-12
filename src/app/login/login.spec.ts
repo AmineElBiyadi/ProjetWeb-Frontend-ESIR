@@ -32,42 +32,79 @@ describe('Login', () => {
     await fixture.whenStable();
   });
 
-  function fillForm(username: string, password: string): void {
-    const element = fixture.nativeElement as HTMLElement;
-    (element.querySelector('#username') as HTMLInputElement).value = username;
-    (element.querySelector('#password') as HTMLInputElement).value = password;
-  }
-
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should POST credentials to /auth/login when clicking Login', () => {
-    fillForm('1', 'secret');
-    (fixture.nativeElement.querySelector('button') as HTMLButtonElement).click();
+  describe('validation', () => {
+    it('should be invalid when empty', () => {
+      expect(component.form.invalid).toBe(true);
+    });
 
-    expect(apiMock.post).toHaveBeenCalledWith({
-      endpoint: '/auth/login',
-      data: { username: '1', password: 'secret' },
+    it('should reject a non-numeric user id', () => {
+      component.form.controls.username.setValue('abc');
+      expect(component.form.controls.username.hasError('pattern')).toBe(true);
+    });
+
+    it('should not call the API when the form is invalid', async () => {
+      await component.login();
+      expect(apiMock.post).not.toHaveBeenCalled();
+      expect(component.form.controls.username.touched).toBe(true);
+    });
+
+    it('should show error messages after submitting an empty form', async () => {
+      const form = (fixture.nativeElement as HTMLElement).querySelector('form')!;
+      form.dispatchEvent(new Event('submit'));
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const errors = (fixture.nativeElement as HTMLElement).querySelectorAll('mat-error');
+      expect(errors.length).toBe(2);
     });
   });
 
-  it('should save the token and go to /users on success', async () => {
-    fillForm('1', 'secret');
-    await component.login();
+  describe('submission', () => {
+    beforeEach(() => {
+      component.form.setValue({ username: '1', password: 'secret' });
+    });
 
-    expect(tokenStorageMock.save).toHaveBeenCalledWith('fake-token');
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/users');
+    it('should POST credentials to /auth/login', async () => {
+      await component.login();
+      expect(apiMock.post).toHaveBeenCalledWith({
+        endpoint: '/auth/login',
+        data: { username: '1', password: 'secret' },
+      });
+    });
+
+    it('should save the token and go to /users on success', async () => {
+      await component.login();
+      expect(tokenStorageMock.save).toHaveBeenCalledWith('fake-token');
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/users');
+      expect(component.loading()).toBe(false);
+    });
+
+    it('should show an error message on failure', async () => {
+      apiMock.post.mockRejectedValue(new Error('401'));
+      await component.login();
+      fixture.detectChanges();
+
+      expect(tokenStorageMock.save).not.toHaveBeenCalled();
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
+      expect(component.loading()).toBe(false);
+      expect((fixture.nativeElement as HTMLElement).querySelector('.error')?.textContent).toContain(
+        'Incorrect',
+      );
+    });
   });
 
-  it('should show an error message on failure', async () => {
-    apiMock.post.mockRejectedValue(new Error('401'));
-    fillForm('1', 'wrong');
-    await component.login();
+  it('should toggle password visibility', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const input = element.querySelector('input[formControlName="password"]') as HTMLInputElement;
+    expect(input.type).toBe('password');
+
+    (element.querySelector('button[mat-icon-button]') as HTMLButtonElement).click();
     fixture.detectChanges();
 
-    expect(tokenStorageMock.save).not.toHaveBeenCalled();
-    expect(router.navigateByUrl).not.toHaveBeenCalled();
-    expect(fixture.nativeElement.querySelector('.error')?.textContent).toContain('Incorrect');
+    expect(input.type).toBe('text');
   });
 });
