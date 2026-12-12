@@ -1,15 +1,18 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
 import { ApiHelperService } from './services/api-helper.service';
 import { TokenStorageService } from './services/token-storage.service';
+import { UserCreate } from './user-create/user-create';
+
 
 describe('App routes', () => {
   beforeEach(() => {
     localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
+        provideRouter(routes, withComponentInputBinding()),
         provideRouter(routes),
         { provide: ApiHelperService, useValue: { get: vi.fn().mockResolvedValue([]) } },
       ],
@@ -38,5 +41,16 @@ describe('App routes', () => {
 
   it('should redirect unknown URLs', async () => {
     expect(await navigate('/does-not-exist')).toBe('/login');
+  });
+
+  it('should open the create page for /users/new, not the detail page', async () => {
+    TestBed.inject(TokenStorageService).save('abc');
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/users/new');
+    harness.detectChanges();
+
+    const page = harness.routeNativeElement as HTMLElement;
+    expect(page.querySelector('app-user-create')).not.toBeNull();
+    expect(page.querySelector('app-user-detail')).toBeNull();
   });
 });

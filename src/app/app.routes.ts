@@ -6,6 +6,8 @@ import { authGuard, guestGuard } from './guards/auth-guard';
 import { UserDetail } from './user-detail/user-detail';
 import { AssociationsList } from './associations-list/associations-list';
 import { AssociationDetail } from './association-detail/association-detail';
+import { UserCreate } from './user-create/user-create';
+
 
 export const routes: Routes = [
   { path: 'login', component: Login, canActivate: [guestGuard] },
@@ -15,10 +17,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: 'users', component: UsersList },
+      { path: 'users/new', component: UserCreate },
       { path: 'users/:id', component: UserDetail },
-      { path: '', redirectTo: 'users', pathMatch: 'full' },
       { path: 'associations', component: AssociationsList },
       { path: 'associations/:id', component: AssociationDetail },
+      { path: '', redirectTo: 'users', pathMatch: 'full' },
     ],
   },
   { path: '**', redirectTo: '' },

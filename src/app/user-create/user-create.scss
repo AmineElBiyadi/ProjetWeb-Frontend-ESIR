@@ -1,0 +1,17 @@
+.back {
+  margin-bottom: 16px;
+}
+
+h1 {
+  font: var(--mat-sys-headline-small);
+  margin: 0 0 8px;
+}
+
+.hint {
+  color: var(--mat-sys-on-surface-variant);
+  margin: 0 0 16px;
+}
+
+mat-card {
+  max-width: 640px;
+}

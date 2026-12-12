@@ -7,10 +7,14 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { User } from '../models/user';
 import { UserService } from '../services/user';   
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+
 
 @Component({
   imports: [
+    RouterLink,
+    MatButtonModule,
     MatTableModule,
     MatSortModule,
     MatFormFieldModule,

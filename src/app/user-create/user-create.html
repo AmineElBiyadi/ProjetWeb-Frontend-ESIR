@@ -1,0 +1,25 @@
+<a mat-button routerLink="/users" class="back">
+  <mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon>
+  Back to users
+</a>
+
+<h1>New user</h1>
+<p class="hint">
+  The user's <strong>ID</strong>, shown after creation, is their login. Share it with them together
+  with their password.
+</p>
+
+@if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+}
+
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <app-user-form
+      [withPassword]="true"
+      submitLabel="Create user"
+      [saving]="saving()"
+      (save)="create($event)"
+    />
+  </mat-card-content>
+</mat-card>

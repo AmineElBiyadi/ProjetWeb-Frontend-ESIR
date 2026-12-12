@@ -38,8 +38,11 @@ body {
 }
 /* You can add global styles to this file, and also import other style files */
 
-
 .danger {
   --mat-button-filled-container-color: var(--mat-sys-error);
   --mat-button-filled-label-text-color: var(--mat-sys-on-error);
+}
+
+.header-action {
+  margin-left: auto;
 }

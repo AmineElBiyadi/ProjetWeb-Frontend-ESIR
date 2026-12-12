@@ -85,4 +85,10 @@ describe('UsersList', () => {
     (rows()[0] as HTMLElement).click();
     expect(navigateSpy).toHaveBeenCalledWith(['/users', 1]);
   });
+
+  it('should have a "New user" link to /users/new', async () => {
+    await setup();
+    const link = (fixture.nativeElement as HTMLElement).querySelector('a[href="/users/new"]');
+    expect(link).not.toBeNull();
+  });
 });

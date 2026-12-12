@@ -3,8 +3,13 @@
   @if (!loading() && !errorMessage()) {
     <span class="count">{{ dataSource.filteredData.length }} / {{ dataSource.data.length }}</span>
   }
-</div>
 
+  <a mat-flat-button routerLink="/users/new" class="header-action">
+    <mat-icon fontSet="material-symbols-outlined">person_add</mat-icon>
+    New user
+  </a>
+
+</div>
 <mat-form-field appearance="outline" class="filter">
   <mat-label>Search by id, name or age</mat-label>
   <mat-icon matPrefix fontSet="material-symbols-outlined">search</mat-icon>
