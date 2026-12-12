@@ -1,33 +1,57 @@
 import { Routes } from '@angular/router';
-import { Login } from './login/login';
-import { Layout } from './layout/layout';
-import { UsersList } from './users-list/users-list';
 import { adminGuard, authGuard, guestGuard, userGuard } from './guards/auth-guard';
-import { UserDetail } from './user-detail/user-detail';
-import { AssociationsList } from './associations-list/associations-list';
-import { AssociationDetail } from './association-detail/association-detail';
-import { UserCreate } from './user-create/user-create';
-import { Profile } from './profile/profile';
-import { AssociationForm } from './association-form/association-form';
-import { Register } from './register/register';
 
-
+// Every page is lazy-loaded: each one becomes its own chunk, downloaded on first visit,
+// which keeps the initial bundle small.
 export const routes: Routes = [
-  { path: 'login', component: Login, canActivate: [guestGuard] },
-  { path: 'register', component: Register, canActivate: [guestGuard] },
+  { path: 'login', loadComponent: () => import('./login/login').then((m) => m.Login), canActivate: [guestGuard] },
+  {
+    path: 'register',
+    loadComponent: () => import('./register/register').then((m) => m.Register),
+    canActivate: [guestGuard],
+  },
   {
     path: '',
-    component: Layout,
+    loadComponent: () => import('./layout/layout').then((m) => m.Layout),
     canActivate: [authGuard],
     children: [
-      { path: 'users', component: UsersList, canActivate: [adminGuard] },
-      { path: 'users/new', component: UserCreate, canActivate: [adminGuard] },
-      { path: 'users/:id', component: UserDetail, canActivate: [adminGuard] },
-      { path: 'associations', component: AssociationsList },
-      { path: 'associations/new', component: AssociationForm, canActivate: [userGuard] },
-      { path: 'associations/:id', component: AssociationDetail },
-      { path: 'associations/:id/edit', component: AssociationForm },
-      { path: 'profile', component: Profile, canActivate: [userGuard] },
+      {
+        path: 'users',
+        loadComponent: () => import('./users-list/users-list').then((m) => m.UsersList),
+        canActivate: [adminGuard],
+      },
+      {
+        path: 'users/new',
+        loadComponent: () => import('./user-create/user-create').then((m) => m.UserCreate),
+        canActivate: [adminGuard],
+      },
+      {
+        path: 'users/:id',
+        loadComponent: () => import('./user-detail/user-detail').then((m) => m.UserDetail),
+        canActivate: [adminGuard],
+      },
+      {
+        path: 'associations',
+        loadComponent: () => import('./associations-list/associations-list').then((m) => m.AssociationsList),
+      },
+      {
+        path: 'associations/new',
+        loadComponent: () => import('./association-form/association-form').then((m) => m.AssociationForm),
+        canActivate: [userGuard],
+      },
+      {
+        path: 'associations/:id',
+        loadComponent: () => import('./association-detail/association-detail').then((m) => m.AssociationDetail),
+      },
+      {
+        path: 'associations/:id/edit',
+        loadComponent: () => import('./association-form/association-form').then((m) => m.AssociationForm),
+      },
+      {
+        path: 'profile',
+        loadComponent: () => import('./profile/profile').then((m) => m.Profile),
+        canActivate: [userGuard],
+      },
       { path: '', redirectTo: 'associations', pathMatch: 'full' },
     ],
   },

@@ -10,7 +10,7 @@ describe('UserDetail', () => {
   let fixture: ComponentFixture<UserDetail>;
   let component: UserDetail;
 
-  const userServiceMock = { getById: vi.fn(), delete: vi.fn() };
+  const userServiceMock = { getById: vi.fn(), delete: vi.fn(), update: vi.fn(), resetPassword: vi.fn() };
   const associationServiceMock = { getByMember: vi.fn() };
 
   const dialogMock = { open: vi.fn() };
@@ -96,4 +96,36 @@ describe('UserDetail', () => {
     expect(component.errorMessage()).toContain('Could not delete');
   });
   
+
+  it('should let the administrator edit the user information', async () => {
+    await setup();
+    userServiceMock.update.mockResolvedValue({ id: 2, lastname: 'Smith', firstname: 'John', age: 30 });
+    component.editing.set(true);
+
+    await component.updateInfo({ lastname: 'Smith', firstname: 'John', age: 30 });
+
+    expect(userServiceMock.update).toHaveBeenCalledWith(2, { lastname: 'Smith', firstname: 'John', age: 30 });
+    expect(component.user()?.lastname).toBe('Smith');
+    expect(component.editing()).toBe(false);
+  });
+
+  it('should let the administrator set a new password', async () => {
+    await setup();
+    userServiceMock.resetPassword.mockResolvedValue({ id: 2 });
+    component.passwordForm.setValue({ password: 'newpass123', confirmPassword: 'newpass123' });
+    const formDirective = { resetForm: vi.fn() } as never;
+
+    await component.resetPassword(formDirective);
+
+    expect(userServiceMock.resetPassword).toHaveBeenCalledWith(2, 'newpass123');
+  });
+
+  it('should not send a password when the confirmation does not match', async () => {
+    await setup();
+    component.passwordForm.setValue({ password: 'newpass123', confirmPassword: 'other1234' });
+
+    await component.resetPassword({ resetForm: vi.fn() } as never);
+
+    expect(userServiceMock.resetPassword).not.toHaveBeenCalled();
+  });
 });

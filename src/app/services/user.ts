@@ -30,6 +30,11 @@ export class UserService {
     return this.api.put({ endpoint: `/users/${id}/password`, data: { currentPassword, password } });
   }
   
+  /** Administrators only: sets a new password without the current one. */
+  resetPassword(id: number, password: string): Promise<User> {
+    return this.api.put({ endpoint: `/users/${id}/password`, data: { password } });
+  }
+
   delete(id: number): Promise<void> {
     return this.api.delete({ endpoint: `/users/${id}` });
   }

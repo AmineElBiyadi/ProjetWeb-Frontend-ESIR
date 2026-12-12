@@ -1,12 +1,16 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { FormControl, FormGroup, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { User } from '../models/user';
+import { User, UserInput } from '../models/user';
+import { UserForm, passwordsMatch } from '../shared/user-form/user-form';
 import { Association } from '../models/association';
 import { UserService } from '../services/user';
 import { AssociationService } from '../services/association';
@@ -19,7 +23,11 @@ import { ConfirmDialog, ConfirmDialogData } from '../shared/confirm-dialog/confi
 @Component({
   imports: [
     RouterLink,
+    ReactiveFormsModule,
     MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    UserForm,
     MatCardModule,
     MatChipsModule,
     MatIconModule,
@@ -43,6 +51,20 @@ export class UserDetail implements OnInit {
   readonly associations = signal<Association[]>([]);
   readonly loading = signal(true);
   readonly errorMessage = signal('');
+  readonly editing = signal(false);
+  readonly savingInfo = signal(false);
+  readonly savingPassword = signal(false);
+
+  readonly passwordForm = new FormGroup(
+    {
+      password: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.minLength(8)],
+      }),
+      confirmPassword: new FormControl('', { nonNullable: true }),
+    },
+    { validators: passwordsMatch },
+  );
 
   async ngOnInit(): Promise<void> {
     const userId = Number(this.id());
@@ -60,6 +82,42 @@ export class UserDetail implements OnInit {
     }
   }
   
+  async updateInfo(input: UserInput): Promise<void> {
+    const user = this.user();
+    if (!user) return;
+    this.savingInfo.set(true);
+    this.errorMessage.set('');
+    try {
+      this.user.set(await this.userService.update(user.id, input));
+      this.editing.set(false);
+      this.snackBar.open('User updated', 'OK', { duration: 3000 });
+    } catch {
+      this.errorMessage.set('Could not update this user.');
+    } finally {
+      this.savingInfo.set(false);
+    }
+  }
+
+  async resetPassword(formDirective: FormGroupDirective): Promise<void> {
+    const user = this.user();
+    if (!user) return;
+    if (this.passwordForm.invalid) {
+      this.passwordForm.markAllAsTouched();
+      return;
+    }
+    this.savingPassword.set(true);
+    this.errorMessage.set('');
+    try {
+      await this.userService.resetPassword(user.id, this.passwordForm.getRawValue().password);
+      formDirective.resetForm();
+      this.snackBar.open('Password changed', 'OK', { duration: 3000 });
+    } catch {
+      this.errorMessage.set('Could not change the password of this user.');
+    } finally {
+      this.savingPassword.set(false);
+    }
+  }
+
   async deleteUser(user: User): Promise<void> {
     const dialogRef = this.dialog.open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
       data: {

@@ -36,3 +36,25 @@ h2 {
 .error {
   color: var(--mat-sys-error);
 }
+
+.password-card {
+  margin-top: 16px;
+}
+
+.password-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 16px;
+
+  .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0 16px;
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
