@@ -24,6 +24,10 @@
         <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
         Delete
       </button>
+      <a mat-stroked-button [routerLink]="['/associations', association.id, 'edit']">
+        <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+        Edit
+      </a>
     </mat-card-actions>
   </mat-card>
 

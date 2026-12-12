@@ -8,6 +8,7 @@ import { AssociationsList } from './associations-list/associations-list';
 import { AssociationDetail } from './association-detail/association-detail';
 import { UserCreate } from './user-create/user-create';
 import { Profile } from './profile/profile';
+import { AssociationForm } from './association-form/association-form';
 
 
 export const routes: Routes = [
@@ -22,8 +23,10 @@ export const routes: Routes = [
       { path: 'users/:id', component: UserDetail },
       { path: 'associations', component: AssociationsList },
       { path: 'associations/:id', component: AssociationDetail },
-      { path: '', redirectTo: 'users', pathMatch: 'full' },
+      { path: 'associations/new', component: AssociationForm },
+      { path: 'associations/:id/edit', component: AssociationForm },
       { path: 'profile', component: Profile },
+      { path: '', redirectTo: 'users', pathMatch: 'full' },
     ],
   },
   { path: '**', redirectTo: '' },

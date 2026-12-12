@@ -3,6 +3,10 @@
   @if (!loading() && !errorMessage()) {
     <span class="count">{{ dataSource.filteredData.length }} / {{ dataSource.data.length }}</span>
   }
+  <a mat-flat-button routerLink="/associations/new" class="header-action">
+    <mat-icon fontSet="material-symbols-outlined">group_add</mat-icon>
+    New association
+  </a>
 </div>
 
 <mat-form-field appearance="outline" class="filter">

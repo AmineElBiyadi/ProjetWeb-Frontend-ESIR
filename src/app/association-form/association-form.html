@@ -1,0 +1,84 @@
+<a mat-button [routerLink]="isEdit() ? ['/associations', id()] : ['/associations']" class="back">
+  <mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon>
+  Cancel
+</a>
+
+<h1>{{ isEdit() ? 'Edit association' : 'New association' }}</h1>
+
+@if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else {
+  <mat-stepper linear #stepper class="stepper">
+    <!-- Step 1: name -->
+    <mat-step [stepControl]="nameForm" label="Name">
+      <form [formGroup]="nameForm" class="step">
+        <mat-form-field appearance="outline">
+          <mat-label>Association name</mat-label>
+          <input matInput formControlName="name" />
+          @if (nameForm.controls.name.hasError('required')) {
+            <mat-error>Name is required.</mat-error>
+          } @else if (nameForm.controls.name.hasError('maxlength')) {
+            <mat-error>100 characters maximum.</mat-error>
+          }
+        </mat-form-field>
+        <div class="actions">
+          <button mat-flat-button matStepperNext type="button">Next</button>
+        </div>
+      </form>
+    </mat-step>
+
+    <!-- Step 2: members -->
+    <mat-step [stepControl]="membersForm" label="Members">
+      <form [formGroup]="membersForm" class="step">
+        <p class="hint">Select at least one member ({{ selectedUsers().length }} selected).</p>
+        <mat-selection-list formControlName="memberIds" class="members">
+          @for (user of users(); track user.id) {
+            <mat-list-option [value]="user.id" togglePosition="before">
+              {{ userLabel(user) }}
+            </mat-list-option>
+          }
+        </mat-selection-list>
+        @if (membersForm.touched && membersForm.invalid) {
+          <p class="error">Select at least one member.</p>
+        }
+        <div class="actions">
+          <button mat-button matStepperPrevious type="button">Back</button>
+          <button mat-flat-button matStepperNext type="button" (click)="membersForm.markAllAsTouched()">
+            Next
+          </button>
+        </div>
+      </form>
+    </mat-step>
+
+    <!-- Step 3: roles -->
+    <mat-step label="Roles">
+      <form [formGroup]="rolesForm" class="step" (ngSubmit)="save()">
+        <p class="hint">Optional: give members a role. Leave empty for a simple member.</p>
+
+        <datalist id="role-suggestions">
+          @for (role of roleSuggestions; track role) {
+            <option [value]="role"></option>
+          }
+        </datalist>
+
+        @for (user of selectedUsers(); track user.id) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ userLabel(user) }}</mat-label>
+            <input matInput [formControlName]="user.id.toString()" list="role-suggestions" placeholder="Member" />
+          </mat-form-field>
+        }
+
+        <div class="actions">
+          <button mat-button matStepperPrevious type="button">Back</button>
+          <button mat-flat-button type="submit" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Create association' }}
+          </button>
+        </div>
+      </form>
+    </mat-step>
+  </mat-stepper>
+}
