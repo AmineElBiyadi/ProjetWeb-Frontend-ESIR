@@ -44,4 +44,8 @@ describe('Nav', () => {
     const link = (fixture.nativeElement as HTMLElement).querySelector('a[href="/associations"]');
     expect(link).not.toBeNull();
   });
+
+  it('should have a link to /profile', () => {
+    expect((fixture.nativeElement as HTMLElement).querySelector('a[href="/profile"]')).not.toBeNull();
+  });
 });
