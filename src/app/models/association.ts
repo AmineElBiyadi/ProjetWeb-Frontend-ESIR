@@ -1,3 +1,5 @@
+import { User } from './user';
+
 export interface Member {
   id: number;
   name: string;       
@@ -15,4 +17,12 @@ export interface Association {
 export interface AssociationInput {
   name: string;
   idUsers: number[];
+}
+
+export interface Minute {
+  id: number;
+  content: string;
+  date: string;          // "dd/mm/yyyy"
+  associationId: number;
+  voters: User[];
 }

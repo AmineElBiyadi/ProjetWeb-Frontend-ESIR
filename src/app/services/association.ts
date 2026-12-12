@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiHelperService } from './api-helper.service';
-import { Association, AssociationInput } from '../models/association';
+import { Association, AssociationInput, Minute } from '../models/association';
 
 @Injectable({ providedIn: 'root' })
 export class AssociationService {
@@ -26,7 +26,13 @@ export class AssociationService {
     return this.api.delete({ endpoint: `/associations/${id}` });
   }
 
-  /** Associations in which the given user is a member. */
+  getMinutes(associationId: number): Promise<Minute[]> {
+    return this.api.get({
+      endpoint: `/associations/${associationId}/minutes`,
+      queryParams: { sort: 'date', order: 'DESC' },
+    });
+  }
+
   async getByMember(userId: number): Promise<Association[]> {
     const associations = await this.getAll();
     return associations.filter((association) =>

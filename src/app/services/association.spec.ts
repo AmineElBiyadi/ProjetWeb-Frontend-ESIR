@@ -39,4 +39,13 @@ describe('AssociationService', () => {
     const result = await service.getByMember(2);
     expect(result.map((a) => a.name)).toEqual(['Chess']);
   });
+
+  it('getMinutes should GET the minutes sorted by date, newest first', async () => {
+    apiMock.get.mockResolvedValue([]);
+    await service.getMinutes(3);
+    expect(apiMock.get).toHaveBeenCalledWith({
+      endpoint: '/associations/3/minutes',
+      queryParams: { sort: 'date', order: 'DESC' },
+    });
+  });
 });
