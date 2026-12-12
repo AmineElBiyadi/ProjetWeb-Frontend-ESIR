@@ -1,13 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Login } from './login';
+import { ApiHelperService } from '../services/api-helper.service';
 
 describe('Login', () => {
   let component: Login;
   let fixture: ComponentFixture<Login>;
 
+  const apiMock = { post: vi.fn().mockResolvedValue({ access_token: 'fake-token' }) };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Login],
+      providers: [{ provide: ApiHelperService, useValue: apiMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Login);
@@ -19,14 +23,15 @@ describe('Login', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should read username and password when clicking Login', () => {
-    const logSpy = vi.spyOn(console, 'log');
+  it('should POST credentials to /auth/login when clicking Login', () => {
     const element = fixture.nativeElement as HTMLElement;
-
     (element.querySelector('#username') as HTMLInputElement).value = '1';
     (element.querySelector('#password') as HTMLInputElement).value = 'secret';
     (element.querySelector('button') as HTMLButtonElement).click();
 
-    expect(logSpy).toHaveBeenCalledWith('1', 'secret');
+    expect(apiMock.post).toHaveBeenCalledWith({
+      endpoint: '/auth/login',
+      data: { username: '1', password: 'secret' },
+    });
   });
 });

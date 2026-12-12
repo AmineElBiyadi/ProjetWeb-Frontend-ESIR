@@ -1,11 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { MatTableModule } from '@angular/material/table';
 import { User } from '../models/user';
-
-const users: User[] = [
-  { id: 0, password: 'mdp1', lastname: 'Doe', firstname: 'John', age: 23 },
-  { id: 1, password: 'mdp2', lastname: 'Doe', firstname: 'Jane', age: 32 },
-];
+import { ApiHelperService } from '../services/api-helper.service';
 
 @Component({
   imports: [MatTableModule],
@@ -13,7 +9,13 @@ const users: User[] = [
   styleUrl: './users-list.scss',
   templateUrl: './users-list.html',
 })
-export class UsersList {
+export class UsersList implements OnInit {
+  private readonly api = inject(ApiHelperService);
+
   readonly displayedColumns: string[] = ['id', 'lastname', 'firstname', 'age'];
-  readonly dataSource = signal<User[]>(users);
+  readonly dataSource = signal<User[]>([]);
+
+  ngOnInit(): void {
+    this.api.get({ endpoint: '/users' }).then((users) => this.dataSource.set(users));
+  }
 }
