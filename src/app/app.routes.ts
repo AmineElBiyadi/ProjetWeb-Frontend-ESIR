@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { Login } from './login/login';
 import { Layout } from './layout/layout';
 import { UsersList } from './users-list/users-list';
-import { authGuard, guestGuard } from './guards/auth-guard';
+import { adminGuard, authGuard, guestGuard, userGuard } from './guards/auth-guard';
 import { UserDetail } from './user-detail/user-detail';
 import { AssociationsList } from './associations-list/associations-list';
 import { AssociationDetail } from './association-detail/association-detail';
@@ -20,15 +20,15 @@ export const routes: Routes = [
     component: Layout,
     canActivate: [authGuard],
     children: [
-      { path: 'users', component: UsersList },
-      { path: 'users/new', component: UserCreate },
-      { path: 'users/:id', component: UserDetail },
+      { path: 'users', component: UsersList, canActivate: [adminGuard] },
+      { path: 'users/new', component: UserCreate, canActivate: [adminGuard] },
+      { path: 'users/:id', component: UserDetail, canActivate: [adminGuard] },
       { path: 'associations', component: AssociationsList },
-      { path: 'associations/new', component: AssociationForm },
+      { path: 'associations/new', component: AssociationForm, canActivate: [userGuard] },
       { path: 'associations/:id', component: AssociationDetail },
       { path: 'associations/:id/edit', component: AssociationForm },
-      { path: 'profile', component: Profile },
-      { path: '', redirectTo: 'users', pathMatch: 'full' },
+      { path: 'profile', component: Profile, canActivate: [userGuard] },
+      { path: '', redirectTo: 'associations', pathMatch: 'full' },
     ],
   },
   { path: '**', redirectTo: '' },

@@ -15,6 +15,8 @@ export class Nav {
   private readonly tokenStorage = inject(TokenStorageService);
   private readonly router = inject(Router);
 
+  readonly isAdmin = this.tokenStorage.isAdmin();
+
   logout(): void {
     this.tokenStorage.clear();
     this.router.navigateByUrl('/login');

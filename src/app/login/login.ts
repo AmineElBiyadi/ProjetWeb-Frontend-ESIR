@@ -44,12 +44,26 @@ export class Login implements OnInit {
   readonly errorMessage = signal('');
   readonly loading = signal(false);
   readonly hidePassword = signal(true);
+  readonly adminMode = signal(false);
 
   ngOnInit(): void {
     const id = this.id();
     if (id) {
       this.form.controls.username.setValue(id);
     }
+  }
+
+  toggleAdminMode(): void {
+    const adminMode = !this.adminMode();
+    const username = this.form.controls.username;
+    this.adminMode.set(adminMode);
+    this.errorMessage.set('');
+    username.setValidators(
+      adminMode ? [Validators.required] : [Validators.required, Validators.pattern(/^\d+$/)],
+    );
+    username.setValue('');
+    this.form.controls.password.setValue('');
+    this.form.markAsUntouched();
   }
 
   async login(): Promise<void> {
@@ -63,11 +77,14 @@ export class Login implements OnInit {
     this.loading.set(true);
 
     try {
-      const response = await this.api.post({ endpoint: '/auth/login', data: { username, password } });
+      const endpoint = this.adminMode() ? '/auth/admin/login' : '/auth/login';
+      const response = await this.api.post({ endpoint, data: { username, password } });
       this.tokenStorage.save(response.access_token);
-      this.router.navigateByUrl('/users');
+      this.router.navigateByUrl(this.adminMode() ? '/users' : '/associations');
     } catch {
-      this.errorMessage.set('Incorrect user ID or password.');
+      this.errorMessage.set(
+        this.adminMode() ? 'Incorrect administrator login or password.' : 'Incorrect user ID or password.',
+      );
     } finally {
       this.loading.set(false);
     }

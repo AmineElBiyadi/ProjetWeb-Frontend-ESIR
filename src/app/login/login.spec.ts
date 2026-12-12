@@ -76,10 +76,10 @@ describe('Login', () => {
       });
     });
 
-    it('should save the token and go to /users on success', async () => {
+    it('should save the token and go to /associations on success', async () => {
       await component.login();
       expect(tokenStorageMock.save).toHaveBeenCalledWith('fake-token');
-      expect(router.navigateByUrl).toHaveBeenCalledWith('/users');
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/associations');
       expect(component.loading()).toBe(false);
     });
 
@@ -94,6 +94,36 @@ describe('Login', () => {
       expect((fixture.nativeElement as HTMLElement).querySelector('.error')?.textContent).toContain(
         'Incorrect',
       );
+    });
+  });
+
+  describe('administrator mode', () => {
+    beforeEach(() => {
+      component.toggleAdminMode();
+      fixture.detectChanges();
+    });
+
+    it('should accept a text login and hide the registration link', () => {
+      component.form.setValue({ username: 'admin', password: 'secret' });
+      expect(component.form.valid).toBe(true);
+      expect((fixture.nativeElement as HTMLElement).querySelector('a[href="/register"]')).toBeNull();
+    });
+
+    it('should POST to /auth/admin/login and go to /users', async () => {
+      component.form.setValue({ username: 'admin', password: 'secret' });
+      await component.login();
+
+      expect(apiMock.post).toHaveBeenCalledWith({
+        endpoint: '/auth/admin/login',
+        data: { username: 'admin', password: 'secret' },
+      });
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/users');
+    });
+
+    it('should go back to member mode', () => {
+      component.toggleAdminMode();
+      component.form.setValue({ username: 'admin', password: 'secret' });
+      expect(component.form.controls.username.hasError('pattern')).toBe(true);
     });
   });
 

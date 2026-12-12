@@ -46,3 +46,17 @@ table {
     background-color: var(--mat-sys-surface-container-high);
   }
 }
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+
+  mat-button-toggle-group {
+    margin-top: 4px;
+  }
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}

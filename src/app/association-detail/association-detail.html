@@ -15,21 +15,85 @@
       <mat-icon matCardAvatar fontSet="material-symbols-outlined" class="avatar">groups</mat-icon>
       <mat-card-title>{{ association.name }}</mat-card-title>
       <mat-card-subtitle>
-        Association #{{ association.id }} · {{ association.members.length }} member(s) ·
-        {{ minutes().length }} minute(s)
+        Association #{{ association.id }} · {{ association.members.length }} member(s)
+        @if (canSeeMinutes()) {
+          · {{ minutes().length }} minute(s)
+        }
       </mat-card-subtitle>
     </mat-card-header>
+
+    <mat-card-content>
+      <p class="president">
+        <mat-icon fontSet="material-symbols-outlined">workspace_premium</mat-icon>
+        President:
+        @if (association.owner; as owner) {
+          <strong>{{ owner.firstname }} {{ owner.name }}</strong>
+          @if (isPresident()) {
+            <span class="muted">(you)</span>
+          }
+        } @else {
+          <span class="muted">none</span>
+        }
+      </p>
+      @if (isPresident()) {
+        <p class="hint">
+          As president, you manage this association. To leave it, transfer the presidency to another member or delete it.
+        </p>
+      }
+    </mat-card-content>
+
     <mat-card-actions align="end">
-      <button mat-flat-button class="danger" (click)="deleteAssociation(association)">
-        <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
-        Delete
-      </button>
-      <a mat-stroked-button [routerLink]="['/associations', association.id, 'edit']">
-        <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
-        Edit
-      </a>
+      @if (canManage()) {
+        <button mat-flat-button class="danger" (click)="deleteAssociation(association)" [disabled]="busy()">
+          <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+          Delete
+        </button>
+        <a mat-stroked-button [routerLink]="['/associations', association.id, 'edit']">
+          <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+          Edit
+        </a>
+      }
+      @if (isMember() && !isPresident()) {
+        <button mat-stroked-button (click)="leave(association)" [disabled]="busy()">
+          <mat-icon fontSet="material-symbols-outlined">logout</mat-icon>
+          Leave
+        </button>
+      }
+      @if (!isAdmin && !isMember()) {
+        <button mat-flat-button (click)="join(association)" [disabled]="busy()">
+          <mat-icon fontSet="material-symbols-outlined">person_add</mat-icon>
+          Join
+        </button>
+      }
     </mat-card-actions>
   </mat-card>
+
+  @if (canManage() && otherMembers().length > 0) {
+    <mat-card appearance="outlined" class="presidency">
+      <mat-card-header>
+        <mat-card-title>Transfer the presidency</mat-card-title>
+        <mat-card-subtitle>The new president must already be a member.</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content class="transfer">
+        <mat-form-field appearance="outline">
+          <mat-label>New president</mat-label>
+          <mat-select [ngModel]="newPresidentId()" (ngModelChange)="newPresidentId.set($event)">
+            @for (member of otherMembers(); track member.id) {
+              <mat-option [value]="member.id">{{ member.firstname }} {{ member.name }} (#{{ member.id }})</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <button
+          mat-stroked-button
+          (click)="transferPresidency(association)"
+          [disabled]="newPresidentId() === null || busy()"
+        >
+          <mat-icon fontSet="material-symbols-outlined">swap_horiz</mat-icon>
+          Transfer
+        </button>
+      </mat-card-content>
+    </mat-card>
+  }
 
   <h2>Members</h2>
   @if (sortedMembers().length === 0) {
@@ -40,7 +104,11 @@
         <ng-container matColumnDef="name">
           <th mat-header-cell *matHeaderCellDef>Last name</th>
           <td mat-cell *matCellDef="let member">
-            <a [routerLink]="['/users', member.id]">{{ member.name }}</a>
+            @if (isAdmin) {
+              <a [routerLink]="['/users', member.id]">{{ member.name }}</a>
+            } @else {
+              {{ member.name }}
+            }
           </td>
         </ng-container>
 
@@ -58,7 +126,7 @@
           <th mat-header-cell *matHeaderCellDef>Role</th>
           <td mat-cell *matCellDef="let member">
             @if (member.role) {
-              <mat-chip-set><mat-chip highlighted>{{ member.role }}</mat-chip></mat-chip-set>
+              <mat-chip-set><mat-chip [highlighted]="member.id === association.owner?.id">{{ member.role }}</mat-chip></mat-chip-set>
             } @else {
               <span class="muted">Member</span>
             }
@@ -72,7 +140,9 @@
   }
 
   <h2>Minutes</h2>
-  @if (minutes().length === 0) {
+  @if (!canSeeMinutes()) {
+    <p class="empty">Only members can read the minutes. Join the association to see them.</p>
+  } @else if (minutes().length === 0) {
     <p class="empty">No minutes recorded yet.</p>
   } @else {
     <div class="minutes">
@@ -89,7 +159,7 @@
               <p class="voters">
                 Voters:
                 @for (voter of minute.voters; track voter.id; let last = $last) {
-                  <a [routerLink]="['/users', voter.id]">{{ voter.firstname }} {{ voter.lastname }}</a>{{ last ? '' : ', ' }}
+                  {{ voter.firstname }} {{ voter.lastname }}{{ last ? '' : ', ' }}
                 }
               </p>
             }

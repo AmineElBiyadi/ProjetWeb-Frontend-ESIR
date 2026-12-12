@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiHelperService } from './api-helper.service';
-import { User, UserInput } from '../models/user';
+import { User, UserInput, UserSummary } from '../models/user';
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
@@ -8,6 +8,10 @@ export class UserService {
 
   getAll(): Promise<User[]> {
     return this.api.get({ endpoint: '/users' });
+  }
+
+  search(query: string): Promise<UserSummary[]> {
+    return this.api.get({ endpoint: '/users/search', queryParams: { q: query } });
   }
 
   getById(id: number): Promise<User> {

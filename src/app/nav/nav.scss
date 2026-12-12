@@ -16,3 +16,11 @@ mat-toolbar {
 .active {
   background-color: var(--mat-sys-secondary-container);
 }
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 8px;
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-primary);
+}

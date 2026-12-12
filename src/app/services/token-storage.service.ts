@@ -22,16 +22,27 @@ export class TokenStorageService {
     return localStorage.getItem(IS_LOGGED_IN) === 'true';
   }
 
+  public isAdmin(): boolean {
+    return this.payload()?.['role'] === 'admin';
+  }
+
   public getUserId(): number | null {
+    const payload = this.payload();
+    if (!payload || payload['role'] === 'admin') {
+      return null;
+    }
+    const id = Number(payload['username']);
+    return Number.isInteger(id) ? id : null;
+  }
+
+  private payload(): Record<string, unknown> | null {
     const token = this.getToken();
     if (!token) {
       return null;
     }
     try {
       const payloadPart = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      const payload = JSON.parse(atob(payloadPart));
-      const id = Number(payload.username);
-      return Number.isInteger(id) ? id : null;
+      return JSON.parse(atob(payloadPart));
     } catch {
       return null;
     }

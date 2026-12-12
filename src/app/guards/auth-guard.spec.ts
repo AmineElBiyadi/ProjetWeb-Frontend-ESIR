@@ -7,7 +7,8 @@ import {
   UrlTree,
   provideRouter,
 } from '@angular/router';
-import { authGuard, guestGuard } from './auth-guard';
+import { adminGuard, authGuard, guestGuard, userGuard } from './auth-guard';
+import { adminToken, userToken } from '../testing/fake-jwt';
 import { TokenStorageService } from '../services/token-storage.service';
 
 describe('auth guards', () => {
@@ -43,9 +44,33 @@ describe('auth guards', () => {
       expect(run(guestGuard)).toBe(true);
     });
 
-    it('should redirect a logged-in user to /users', () => {
+    it('should redirect a logged-in user to /associations', () => {
       TestBed.inject(TokenStorageService).save('abc');
-      expect(urlOf(run(guestGuard))).toBe('/users');
+      expect(urlOf(run(guestGuard))).toBe('/associations');
+    });
+  });
+
+  describe('adminGuard', () => {
+    it('should let an administrator through', () => {
+      TestBed.inject(TokenStorageService).save(adminToken());
+      expect(run(adminGuard)).toBe(true);
+    });
+
+    it('should send a user back to /associations', () => {
+      TestBed.inject(TokenStorageService).save(userToken(3));
+      expect(urlOf(run(adminGuard))).toBe('/associations');
+    });
+  });
+
+  describe('userGuard', () => {
+    it('should let a user through', () => {
+      TestBed.inject(TokenStorageService).save(userToken(3));
+      expect(run(userGuard)).toBe(true);
+    });
+
+    it('should send an administrator back to /associations', () => {
+      TestBed.inject(TokenStorageService).save(adminToken());
+      expect(urlOf(run(userGuard))).toBe('/associations');
     });
   });
 });

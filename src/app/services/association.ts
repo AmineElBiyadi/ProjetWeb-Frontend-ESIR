@@ -26,6 +26,18 @@ export class AssociationService {
     return this.api.delete({ endpoint: `/associations/${id}` });
   }
 
+  join(id: number): Promise<Association> {
+    return this.api.post({ endpoint: `/associations/${id}/join` });
+  }
+
+  leave(id: number): Promise<Association> {
+    return this.api.post({ endpoint: `/associations/${id}/leave` });
+  }
+
+  transferOwnership(id: number, userId: number): Promise<Association> {
+    return this.api.put({ endpoint: `/associations/${id}/owner`, data: { userId } });
+  }
+
   getMinutes(associationId: number): Promise<Minute[]> {
     return this.api.get({
       endpoint: `/associations/${associationId}/minutes`,

@@ -20,11 +20,26 @@ h1 {
   padding-top: 16px;
 }
 
-.members {
-  max-height: 360px;
+.search {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+
+  mat-form-field {
+    flex: 1;
+  }
+}
+
+.results {
+  max-height: 280px;
   overflow-y: auto;
   border: 1px solid var(--mat-sys-outline-variant);
   border-radius: 8px;
+}
+
+h2 {
+  font: var(--mat-sys-title-medium);
+  margin: 16px 0 8px;
 }
 
 .hint {

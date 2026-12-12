@@ -6,6 +6,12 @@ export interface User {
   password?: string;
 }
 
+export interface UserSummary {
+  id: number;
+  lastname: string;
+  firstname: string;
+}
+
 export interface UserInput {
   firstname: string;
   lastname: string;

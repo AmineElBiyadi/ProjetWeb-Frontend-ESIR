@@ -8,9 +8,16 @@ export interface Member {
   role: string;       
 }
 
+export interface AssociationOwner {
+  id: number;
+  name: string;
+  firstname: string;
+}
+
 export interface Association {
   id: number;
   name: string;
+  owner: AssociationOwner | null;
   members: Member[];
 }
 

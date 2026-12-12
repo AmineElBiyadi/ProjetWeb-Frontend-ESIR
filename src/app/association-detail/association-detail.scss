@@ -42,3 +42,37 @@ table {
 .error {
   color: var(--mat-sys-error);
 }
+.president {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+
+  mat-icon {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.hint {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+  margin: 8px 0 0;
+}
+
+.presidency {
+  margin-top: 16px;
+}
+
+.transfer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  padding-top: 8px;
+
+  mat-form-field {
+    flex: 1;
+    min-width: 240px;
+    max-width: 400px;
+  }
+}

@@ -36,6 +36,16 @@ describe('TokenStorageService', () => {
     expect(service.getUserId()).toBe(3);
   });
 
+  it('isAdmin should be true only for an administrator token', () => {
+    service.save(fakeJwt({ username: 1, role: 'admin' }));
+    expect(service.isAdmin()).toBe(true);
+    expect(service.getUserId()).toBeNull();
+
+    service.save(fakeJwt({ username: 1, role: 'user' }));
+    expect(service.isAdmin()).toBe(false);
+    expect(service.getUserId()).toBe(1);
+  });
+
   it('getUserId should return null when not logged in', () => {
     expect(service.getUserId()).toBeNull();
   });

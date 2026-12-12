@@ -8,8 +8,8 @@ describe('AssociationService', () => {
   const apiMock = { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() };
 
   const associations: Association[] = [
-    { id: 1, name: 'Chess', members: [{ id: 2, name: 'Doe', firstname: 'John', age: 23, role: 'president' }] },
-    { id: 2, name: 'Tennis', members: [{ id: 3, name: 'Smith', firstname: 'Jane', age: 30, role: '' }] },
+    { id: 1, name: 'Chess', owner: null, members: [{ id: 2, name: 'Doe', firstname: 'John', age: 23, role: 'president' }] },
+    { id: 2, name: 'Tennis', owner: null, members: [{ id: 3, name: 'Smith', firstname: 'Jane', age: 30, role: '' }] },
   ];
 
   beforeEach(() => {

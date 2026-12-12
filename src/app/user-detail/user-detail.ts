@@ -12,7 +12,8 @@ import { UserService } from '../services/user';
 import { AssociationService } from '../services/association';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
-import { firstValueFrom } from 'rxjs/internal/firstValueFrom';
+import { firstValueFrom } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ConfirmDialog, ConfirmDialogData } from '../shared/confirm-dialog/confirm-dialog';
 
 @Component({
@@ -77,8 +78,9 @@ export class UserDetail implements OnInit {
       await this.userService.delete(user.id);
       this.snackBar.open('User deleted', 'OK', { duration: 3000 });
       this.router.navigateByUrl('/users');
-    } catch {
-      this.errorMessage.set('Could not delete this user. They may still have a role in an association.');
+    } catch (error) {
+      const message = error instanceof HttpErrorResponse ? error.error?.message : undefined;
+      this.errorMessage.set(typeof message === 'string' ? message : 'Could not delete this user.');
     }
   }
 
