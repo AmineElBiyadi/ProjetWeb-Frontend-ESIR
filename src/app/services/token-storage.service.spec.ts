@@ -9,6 +9,10 @@ describe('TokenStorageService', () => {
     service = TestBed.inject(TokenStorageService);
   });
 
+  function fakeJwt(payload: object): string {
+    return `header.${btoa(JSON.stringify(payload))}.signature`;
+  }
+
   it('should not be logged in by default', () => {
     expect(service.isLogged()).toBe(false);
     expect(service.getToken()).toBe('');
@@ -25,5 +29,19 @@ describe('TokenStorageService', () => {
     service.clear();
     expect(service.isLogged()).toBe(false);
     expect(service.getToken()).toBe('');
+  });
+
+  it('getUserId should read the id from the JWT payload', () => {
+    service.save(fakeJwt({ username: 3 }));
+    expect(service.getUserId()).toBe(3);
+  });
+
+  it('getUserId should return null when not logged in', () => {
+    expect(service.getUserId()).toBeNull();
+  });
+
+  it('getUserId should return null for a malformed token', () => {
+    service.save('not-a-jwt');
+    expect(service.getUserId()).toBeNull();
   });
 });

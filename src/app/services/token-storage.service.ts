@@ -21,4 +21,19 @@ export class TokenStorageService {
   public isLogged(): boolean {
     return localStorage.getItem(IS_LOGGED_IN) === 'true';
   }
+
+  public getUserId(): number | null {
+    const token = this.getToken();
+    if (!token) {
+      return null;
+    }
+    try {
+      const payloadPart = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(payloadPart));
+      const id = Number(payload.username);
+      return Number.isInteger(id) ? id : null;
+    } catch {
+      return null;
+    }
+  }
 }
