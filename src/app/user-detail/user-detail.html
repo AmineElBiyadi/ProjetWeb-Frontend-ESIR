@@ -3,10 +3,12 @@
   Back to users
 </a>
 
+@if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+}
+
 @if (loading()) {
   <mat-progress-bar mode="indeterminate" />
-} @else if (errorMessage()) {
-  <p class="error" role="alert">{{ errorMessage() }}</p>
 } @else if (user(); as user) {
   <mat-card appearance="outlined">
     <mat-card-header>
@@ -25,6 +27,12 @@
         <dd>{{ user.age }}</dd>
       </dl>
     </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-flat-button class="danger" (click)="deleteUser(user)">
+        <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+        Delete
+      </button>
+    </mat-card-actions>
   </mat-card>
 
   <h2>Associations ({{ associations().length }})</h2>

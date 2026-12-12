@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
@@ -10,6 +10,10 @@ import { User } from '../models/user';
 import { Association } from '../models/association';
 import { UserService } from '../services/user';
 import { AssociationService } from '../services/association';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDialog } from '@angular/material/dialog';
+import { firstValueFrom } from 'rxjs/internal/firstValueFrom';
+import { ConfirmDialog, ConfirmDialogData } from '../shared/confirm-dialog/confirm-dialog';
 
 @Component({
   imports: [
@@ -28,6 +32,9 @@ import { AssociationService } from '../services/association';
 export class UserDetail implements OnInit {
   private readonly userService = inject(UserService);
   private readonly associationService = inject(AssociationService);
+  private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly router = inject(Router);
 
   readonly id = input.required<string>();
 
@@ -49,6 +56,29 @@ export class UserDetail implements OnInit {
       this.errorMessage.set(`User #${this.id()} could not be found.`);
     } finally {
       this.loading.set(false);
+    }
+  }
+  
+  async deleteUser(user: User): Promise<void> {
+    const dialogRef = this.dialog.open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+      data: {
+        title: 'Delete user',
+        message: `Delete ${user.firstname} ${user.lastname}? This cannot be undone.`,
+        confirmLabel: 'Delete',
+      },
+    });
+
+    const confirmed = await firstValueFrom(dialogRef.afterClosed());
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await this.userService.delete(user.id);
+      this.snackBar.open('User deleted', 'OK', { duration: 3000 });
+      this.router.navigateByUrl('/users');
+    } catch {
+      this.errorMessage.set('Could not delete this user. They may still have a role in an association.');
     }
   }
 

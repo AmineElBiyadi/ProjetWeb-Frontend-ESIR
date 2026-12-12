@@ -1,15 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { UserDetail } from './user-detail';
 import { UserService } from '../services/user';
 import { AssociationService } from '../services/association';
+import { MatDialog } from '@angular/material/dialog';
+import { of } from 'rxjs';
 
 describe('UserDetail', () => {
   let fixture: ComponentFixture<UserDetail>;
   let component: UserDetail;
 
-  const userServiceMock = { getById: vi.fn() };
+  const userServiceMock = { getById: vi.fn(), delete: vi.fn() };
   const associationServiceMock = { getByMember: vi.fn() };
+
+  const dialogMock = { open: vi.fn() };
 
   async function setup(id = '2'): Promise<void> {
     await TestBed.configureTestingModule({
@@ -18,6 +22,7 @@ describe('UserDetail', () => {
         provideRouter([]),
         { provide: UserService, useValue: userServiceMock },
         { provide: AssociationService, useValue: associationServiceMock },
+        { provide: MatDialog, useValue: dialogMock },
       ],
     }).compileComponents();
 
@@ -59,4 +64,36 @@ describe('UserDetail', () => {
     expect(component.errorMessage()).toContain('#999');
     expect(fixture.nativeElement.querySelector('.error')).not.toBeNull();
   });
+
+  it('should delete the user and go back to the list when confirmed', async () => {
+    await setup();
+    dialogMock.open.mockReturnValue({ afterClosed: () => of(true) });
+    userServiceMock.delete.mockResolvedValue(undefined);
+    const navigateSpy = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+
+    await component.deleteUser(component.user()!);
+
+    expect(userServiceMock.delete).toHaveBeenCalledWith(2);
+    expect(navigateSpy).toHaveBeenCalledWith('/users');
+  });
+
+  it('should not delete when the dialog is cancelled', async () => {
+    await setup();
+    dialogMock.open.mockReturnValue({ afterClosed: () => of(false) });
+
+    await component.deleteUser(component.user()!);
+
+    expect(userServiceMock.delete).not.toHaveBeenCalled();
+  });
+
+  it('should show an error when the delete fails', async () => {
+    await setup();
+    dialogMock.open.mockReturnValue({ afterClosed: () => of(true) });
+    userServiceMock.delete.mockRejectedValue(new Error('500'));
+
+    await component.deleteUser(component.user()!);
+
+    expect(component.errorMessage()).toContain('Could not delete');
+  });
+  
 });
