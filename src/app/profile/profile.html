@@ -40,6 +40,14 @@
           class="password-form"
         >
           <mat-form-field appearance="outline">
+            <mat-label>Current password</mat-label>
+            <input matInput type="password" formControlName="currentPassword" autocomplete="current-password" />
+            @if (passwordForm.controls.currentPassword.hasError('required')) {
+              <mat-error>Your current password is required.</mat-error>
+            }
+          </mat-form-field>
+          
+          <mat-form-field appearance="outline">
             <mat-label>New password</mat-label>
             <input matInput type="password" formControlName="password" autocomplete="new-password" />
             <mat-hint>At least 8 characters.</mat-hint>

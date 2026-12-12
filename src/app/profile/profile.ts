@@ -17,6 +17,7 @@ import { User, UserInput } from '../models/user';
 import { UserService } from '../services/user';
 import { TokenStorageService } from '../services/token-storage.service';
 import { UserForm, passwordsMatch } from '../shared/user-form/user-form';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   imports: [
@@ -28,6 +29,7 @@ import { UserForm, passwordsMatch } from '../shared/user-form/user-form';
     MatInputModule,
     MatProgressBarModule,
     UserForm,
+    
   ],
   selector: 'app-profile',
   styleUrl: './profile.scss',
@@ -48,6 +50,7 @@ export class Profile implements OnInit {
 
   readonly passwordForm = new FormGroup(
     {
+      currentPassword: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       password: new FormControl('', {
         nonNullable: true,
         validators: [Validators.required, Validators.minLength(8)],
@@ -86,7 +89,7 @@ export class Profile implements OnInit {
     }
   }
 
-  async changePassword(formDirective: FormGroupDirective): Promise<void> {
+    async changePassword(formDirective: FormGroupDirective): Promise<void> {
     if (this.userId === null) return;
     if (this.passwordForm.invalid) {
       this.passwordForm.markAllAsTouched();
@@ -95,11 +98,16 @@ export class Profile implements OnInit {
     this.savingPassword.set(true);
     this.errorMessage.set('');
     try {
-      await this.userService.updatePassword(this.userId, this.passwordForm.getRawValue().password);
+      const { currentPassword, password } = this.passwordForm.getRawValue();
+      await this.userService.updatePassword(this.userId, currentPassword, password);
       formDirective.resetForm();
       this.snackBar.open('Password changed', 'OK', { duration: 3000 });
-    } catch {
-      this.errorMessage.set('Could not change your password.');
+    } catch (error) {
+      this.errorMessage.set(
+        error instanceof HttpErrorResponse && error.status === 403
+          ? 'Your current password is incorrect.'
+          : 'Could not change your password.',
+      );
     } finally {
       this.savingPassword.set(false);
     }

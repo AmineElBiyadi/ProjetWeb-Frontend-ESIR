@@ -22,10 +22,10 @@ export class UserService {
     return this.api.put({ endpoint: `/users/${id}`, data: input });
   }
 
-  updatePassword(id: number, password: string): Promise<User> {
-    return this.api.put({ endpoint: `/users/${id}/password`, data: { password } });
+  updatePassword(id: number, currentPassword: string, password: string): Promise<User> {
+    return this.api.put({ endpoint: `/users/${id}/password`, data: { currentPassword, password } });
   }
-
+  
   delete(id: number): Promise<void> {
     return this.api.delete({ endpoint: `/users/${id}` });
   }

@@ -3,6 +3,7 @@ import { FormGroupDirective } from '@angular/forms';
 import { Profile } from './profile';
 import { UserService } from '../services/user';
 import { TokenStorageService } from '../services/token-storage.service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 describe('Profile', () => {
   let fixture: ComponentFixture<Profile>;
@@ -65,7 +66,7 @@ describe('Profile', () => {
 
   it('should not change the password when the confirmation differs', async () => {
     await setup();
-    component.passwordForm.setValue({ password: 'password1', confirmPassword: 'other' });
+    component.passwordForm.setValue({ currentPassword: 'oldpass123', password: 'password1', confirmPassword: 'other' });
     await component.changePassword({ resetForm: vi.fn() } as unknown as FormGroupDirective);
     expect(userServiceMock.updatePassword).not.toHaveBeenCalled();
   });
@@ -74,11 +75,21 @@ describe('Profile', () => {
     await setup();
     userServiceMock.updatePassword.mockResolvedValue(me);
     const formDirective = { resetForm: vi.fn() } as unknown as FormGroupDirective;
-    component.passwordForm.setValue({ password: 'password1', confirmPassword: 'password1' });
+    component.passwordForm.setValue({ currentPassword: 'oldpass123', password: 'password1', confirmPassword: 'password1' });
 
     await component.changePassword(formDirective);
 
-    expect(userServiceMock.updatePassword).toHaveBeenCalledWith(4, 'password1');
+    expect(userServiceMock.updatePassword).toHaveBeenCalledWith(4, 'oldpass123', 'password1');
     expect(formDirective.resetForm).toHaveBeenCalled();
+  });
+
+  it('should say when the current password is wrong', async () => {
+    await setup();
+    userServiceMock.updatePassword.mockRejectedValue(new HttpErrorResponse({ status: 403 }));
+    component.passwordForm.setValue({ currentPassword: 'wrong', password: 'password1', confirmPassword: 'password1' });
+
+    await component.changePassword({ resetForm: vi.fn() } as unknown as FormGroupDirective);
+
+    expect(component.errorMessage()).toBe('Your current password is incorrect.');
   });
 });

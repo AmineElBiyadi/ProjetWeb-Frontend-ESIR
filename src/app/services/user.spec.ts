@@ -41,9 +41,12 @@ describe('UserService', () => {
     expect(apiMock.put).toHaveBeenCalledWith({ endpoint: '/users/3', data: input });
   });
 
-  it('updatePassword should PUT to /users/:id/password', async () => {
-    await service.updatePassword(3, 'new');
-    expect(apiMock.put).toHaveBeenCalledWith({ endpoint: '/users/3/password', data: { password: 'new' } });
+  it('updatePassword should PUT the current and new password', async () => {
+    await service.updatePassword(3, 'old', 'new');
+    expect(apiMock.put).toHaveBeenCalledWith({
+      endpoint: '/users/3/password',
+      data: { currentPassword: 'old', password: 'new' },
+    });
   });
 
   it('delete should DELETE /users/:id', async () => {
