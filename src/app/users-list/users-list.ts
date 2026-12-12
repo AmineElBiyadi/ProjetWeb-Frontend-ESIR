@@ -1,21 +1,53 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { MatTableModule } from '@angular/material/table';
+import { AfterViewInit, Component, OnInit, inject, signal, viewChild } from '@angular/core';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { User } from '../models/user';
-import { ApiHelperService } from '../services/api-helper.service';
+import { UserService } from '../services/user';   
 
 @Component({
-  imports: [MatTableModule],
+  imports: [
+    MatTableModule,
+    MatSortModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    MatProgressBarModule,
+  ],
   selector: 'app-users-list',
   styleUrl: './users-list.scss',
   templateUrl: './users-list.html',
 })
-export class UsersList implements OnInit {
-  private readonly api = inject(ApiHelperService);
+export class UsersList implements OnInit, AfterViewInit {
+  private readonly userService = inject(UserService);
+  private readonly sort = viewChild.required(MatSort);
 
   readonly displayedColumns: string[] = ['id', 'lastname', 'firstname', 'age'];
-  readonly dataSource = signal<User[]>([]);
+  readonly dataSource = new MatTableDataSource<User>([]);
 
-  ngOnInit(): void {
-    this.api.get({ endpoint: '/users' }).then((users) => this.dataSource.set(users));
+  readonly loading = signal(true);
+  readonly errorMessage = signal('');
+  readonly filter = signal('');
+
+  async ngOnInit(): Promise<void> {
+    try {
+      this.dataSource.data = await this.userService.getAll();
+    } catch {
+      this.errorMessage.set('Could not load users. Please try again later.');
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  ngAfterViewInit(): void {
+    this.dataSource.sort = this.sort();
+  }
+
+  applyFilter(value: string): void {
+    this.filter.set(value);
+    this.dataSource.filter = value.trim().toLowerCase();
   }
 }
