@@ -39,4 +39,9 @@ describe('Nav', () => {
     expect(tokenStorage.isLogged()).toBe(false);
     expect(navigateSpy).toHaveBeenCalledWith('/login');
   });
+
+  it('should have a link to /associations', () => {
+    const link = (fixture.nativeElement as HTMLElement).querySelector('a[href="/associations"]');
+    expect(link).not.toBeNull();
+  });
 });
