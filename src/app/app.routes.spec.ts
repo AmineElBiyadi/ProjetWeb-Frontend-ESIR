@@ -39,6 +39,15 @@ describe('App routes', () => {
     expect(await navigate('/users')).toBe('/users');
   });
 
+  it('should let a visitor open /register', async () => {
+    expect(await navigate('/register')).toBe('/register');
+  });
+
+  it('should send a logged-in user from /register to /users', async () => {
+    TestBed.inject(TokenStorageService).save('abc');
+    expect(await navigate('/register')).toBe('/users');
+  });
+
   it('should redirect unknown URLs', async () => {
     expect(await navigate('/does-not-exist')).toBe('/login');
   });

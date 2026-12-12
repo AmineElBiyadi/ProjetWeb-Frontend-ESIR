@@ -9,10 +9,12 @@ import { AssociationDetail } from './association-detail/association-detail';
 import { UserCreate } from './user-create/user-create';
 import { Profile } from './profile/profile';
 import { AssociationForm } from './association-form/association-form';
+import { Register } from './register/register';
 
 
 export const routes: Routes = [
   { path: 'login', component: Login, canActivate: [guestGuard] },
+  { path: 'register', component: Register, canActivate: [guestGuard] },
   {
     path: '',
     component: Layout,

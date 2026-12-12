@@ -107,4 +107,17 @@ describe('Login', () => {
 
     expect(input.type).toBe('text');
   });
+
+  it('should pre-fill the user ID from the ?id query parameter', async () => {
+    const prefilled = TestBed.createComponent(Login);
+    prefilled.componentRef.setInput('id', '7');
+    await prefilled.whenStable();
+    expect(prefilled.componentInstance.form.controls.username.value).toBe('7');
+  });
+
+  it('should link to the registration page', () => {
+    fixture.detectChanges();
+    const link = (fixture.nativeElement as HTMLElement).querySelector('a[href="/register"]');
+    expect(link).not.toBeNull();
+  });
 });

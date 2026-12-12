@@ -1,0 +1,46 @@
+<div class="auth-page">
+  <mat-card class="auth-card" appearance="outlined">
+    @if (createdUser(); as user) {
+      <!-- Success: show the login ID -->
+      <mat-card-header>
+        <mat-icon matCardAvatar fontSet="material-symbols-outlined" class="success-icon">
+          check_circle
+        </mat-icon>
+        <mat-card-title>Account created!</mat-card-title>
+        <mat-card-subtitle>Welcome, {{ user.firstname }}.</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <p>Your <strong>login ID</strong> is:</p>
+        <p class="login-id">{{ user.id }}</p>
+        <p class="hint">Keep it: you will need it, with your password, to log in.</p>
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <a mat-flat-button routerLink="/login" [queryParams]="{ id: user.id }">Go to login</a>
+      </mat-card-actions>
+    } @else {
+      <!-- Registration form -->
+      <mat-card-header>
+        <mat-card-title>Create an account</mat-card-title>
+        <mat-card-subtitle>FrAdministration — association management</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        @if (errorMessage()) {
+          <p class="error" role="alert">{{ errorMessage() }}</p>
+        }
+        <app-user-form
+          [withPassword]="true"
+          submitLabel="Create my account"
+          [saving]="saving()"
+          (save)="register($event)"
+        />
+      </mat-card-content>
+
+      <mat-card-actions>
+        <a mat-button routerLink="/login">Already have an account? Sign in</a>
+      </mat-card-actions>
+    }
+  </mat-card>
+</div>

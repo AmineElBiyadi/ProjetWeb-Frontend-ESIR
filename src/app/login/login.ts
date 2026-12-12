@@ -1,6 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -11,6 +11,7 @@ import { TokenStorageService } from '../services/token-storage.service';
 
 @Component({
   imports: [
+    RouterLink,
     ReactiveFormsModule,
     MatButtonModule,
     MatCardModule,
@@ -22,10 +23,12 @@ import { TokenStorageService } from '../services/token-storage.service';
   styleUrl: './login.scss',
   templateUrl: './login.html',
 })
-export class Login {
+export class Login implements OnInit {
   private readonly api = inject(ApiHelperService);
   private readonly tokenStorage = inject(TokenStorageService);
   private readonly router = inject(Router);
+
+  readonly id = input<string>();
 
   readonly form = new FormGroup({
     username: new FormControl('', {
@@ -41,6 +44,13 @@ export class Login {
   readonly errorMessage = signal('');
   readonly loading = signal(false);
   readonly hidePassword = signal(true);
+
+  ngOnInit(): void {
+    const id = this.id();
+    if (id) {
+      this.form.controls.username.setValue(id);
+    }
+  }
 
   async login(): Promise<void> {
     if (this.form.invalid) {
