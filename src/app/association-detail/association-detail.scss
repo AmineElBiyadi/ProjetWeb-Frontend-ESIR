@@ -1,0 +1,44 @@
+.back {
+  margin-bottom: 16px;
+}
+
+.avatar {
+  font-size: 40px;
+  width: 40px;
+  height: 40px;
+  color: var(--mat-sys-primary);
+}
+
+h2 {
+  font: var(--mat-sys-title-large);
+  margin: 32px 0 8px;
+}
+
+.table-container {
+  overflow-x: auto;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+}
+
+table {
+  width: 100%;
+}
+
+.minutes {
+  display: grid;
+  gap: 12px;
+}
+
+.content {
+  white-space: pre-line;
+}
+
+.voters,
+.muted,
+.empty {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

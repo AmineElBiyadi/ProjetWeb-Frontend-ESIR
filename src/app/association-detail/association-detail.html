@@ -1,0 +1,97 @@
+<a mat-button routerLink="/associations" class="back">
+  <mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon>
+  Back to associations
+</a>
+
+@if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (association(); as association) {
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-icon matCardAvatar fontSet="material-symbols-outlined" class="avatar">groups</mat-icon>
+      <mat-card-title>{{ association.name }}</mat-card-title>
+      <mat-card-subtitle>
+        Association #{{ association.id }} · {{ association.members.length }} member(s) ·
+        {{ minutes().length }} minute(s)
+      </mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-actions align="end">
+      <button mat-flat-button class="danger" (click)="deleteAssociation(association)">
+        <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+        Delete
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  <h2>Members</h2>
+  @if (sortedMembers().length === 0) {
+    <p class="empty">This association has no members.</p>
+  } @else {
+    <div class="table-container">
+      <table mat-table [dataSource]="sortedMembers()">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Last name</th>
+          <td mat-cell *matCellDef="let member">
+            <a [routerLink]="['/users', member.id]">{{ member.name }}</a>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="firstname">
+          <th mat-header-cell *matHeaderCellDef>First name</th>
+          <td mat-cell *matCellDef="let member">{{ member.firstname }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="age">
+          <th mat-header-cell *matHeaderCellDef>Age</th>
+          <td mat-cell *matCellDef="let member">{{ member.age }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="role">
+          <th mat-header-cell *matHeaderCellDef>Role</th>
+          <td mat-cell *matCellDef="let member">
+            @if (member.role) {
+              <mat-chip-set><mat-chip highlighted>{{ member.role }}</mat-chip></mat-chip-set>
+            } @else {
+              <span class="muted">Member</span>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="memberColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: memberColumns"></tr>
+      </table>
+    </div>
+  }
+
+  <h2>Minutes</h2>
+  @if (minutes().length === 0) {
+    <p class="empty">No minutes recorded yet.</p>
+  } @else {
+    <div class="minutes">
+      @for (minute of minutes(); track minute.id) {
+        <mat-card appearance="outlined" class="minute">
+          <mat-card-header>
+            <mat-icon matCardAvatar fontSet="material-symbols-outlined">description</mat-icon>
+            <mat-card-title>{{ minute.date }}</mat-card-title>
+            <mat-card-subtitle>{{ minute.voters.length }} voter(s)</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <p class="content">{{ minute.content }}</p>
+            @if (minute.voters.length) {
+              <p class="voters">
+                Voters:
+                @for (voter of minute.voters; track voter.id; let last = $last) {
+                  <a [routerLink]="['/users', voter.id]">{{ voter.firstname }} {{ voter.lastname }}</a>{{ last ? '' : ', ' }}
+                }
+              </p>
+            }
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  }
+}
