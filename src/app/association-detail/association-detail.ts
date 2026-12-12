@@ -15,8 +15,10 @@ import { MatTableModule } from '@angular/material/table';
 import { firstValueFrom } from 'rxjs';
 import { Association, Member, Minute } from '../models/association';
 import { AssociationService } from '../services/association';
+import { MinuteService } from '../services/minute';
 import { TokenStorageService } from '../services/token-storage.service';
 import { ConfirmDialog, ConfirmDialogData } from '../shared/confirm-dialog/confirm-dialog';
+import { MinuteDraft, MinuteForm } from '../minute-form/minute-form';
 
 @Component({
   imports: [
@@ -30,6 +32,7 @@ import { ConfirmDialog, ConfirmDialogData } from '../shared/confirm-dialog/confi
     MatProgressBarModule,
     MatSelectModule,
     MatTableModule,
+    MinuteForm,
   ],
   selector: 'app-association-detail',
   styleUrl: './association-detail.scss',
@@ -37,6 +40,7 @@ import { ConfirmDialog, ConfirmDialogData } from '../shared/confirm-dialog/confi
 })
 export class AssociationDetail implements OnInit {
   private readonly associationService = inject(AssociationService);
+  private readonly minuteService = inject(MinuteService);
   private readonly tokenStorage = inject(TokenStorageService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
@@ -52,6 +56,9 @@ export class AssociationDetail implements OnInit {
   readonly busy = signal(false);
   readonly errorMessage = signal('');
   readonly newPresidentId = signal<number | null>(null);
+  readonly showMinuteForm = signal(false);
+  readonly savingMinute = signal(false);
+  readonly minuteError = signal('');
   readonly memberColumns = ['name', 'firstname', 'age', 'role'];
 
   readonly isPresident = computed(
@@ -148,6 +155,26 @@ export class AssociationDetail implements OnInit {
     }, 'Could not delete this association.');
   }
 
+  async addMinute(association: Association, draft: MinuteDraft): Promise<void> {
+    this.savingMinute.set(true);
+    this.minuteError.set('');
+    try {
+      await this.minuteService.create({ ...draft, idAssociation: association.id });
+      await this.loadMinutes();
+      this.closeMinuteForm();
+      this.snackBar.open('Minute added', 'OK', { duration: 3000 });
+    } catch (error) {
+      this.minuteError.set(this.messageOf(error, 'Could not add this minute.'));
+    } finally {
+      this.savingMinute.set(false);
+    }
+  }
+
+  closeMinuteForm(): void {
+    this.showMinuteForm.set(false);
+    this.minuteError.set('');
+  }
+
   private async loadMinutes(): Promise<void> {
     const association = this.association();
     this.minutes.set(
@@ -166,11 +193,19 @@ export class AssociationDetail implements OnInit {
     try {
       await action();
     } catch (error) {
-      const message = error instanceof HttpErrorResponse ? error.error?.message : undefined;
-      this.errorMessage.set(typeof message === 'string' ? message : fallbackMessage);
+      this.errorMessage.set(this.messageOf(error, fallbackMessage));
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /** The backend message ("Only the president…", validation errors…) or the fallback. */
+  private messageOf(error: unknown, fallback: string): string {
+    const message = error instanceof HttpErrorResponse ? error.error?.message : undefined;
+    if (Array.isArray(message)) {
+      return message.join(' ');
+    }
+    return typeof message === 'string' ? message : fallback;
   }
 
   private rank(member: Member): number {

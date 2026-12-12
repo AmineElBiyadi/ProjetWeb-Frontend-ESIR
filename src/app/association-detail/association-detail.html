@@ -139,7 +139,36 @@
     </div>
   }
 
-  <h2>Minutes</h2>
+  <div class="section-header">
+    <h2>Minutes</h2>
+    @if (canManage() && !showMinuteForm()) {
+      <button mat-stroked-button (click)="showMinuteForm.set(true)">
+        <mat-icon fontSet="material-symbols-outlined">post_add</mat-icon>
+        New minute
+      </button>
+    }
+  </div>
+
+  @if (canManage() && showMinuteForm()) {
+    <mat-card appearance="outlined" class="minute-form-card">
+      <mat-card-header>
+        <mat-card-title>New minute</mat-card-title>
+        <mat-card-subtitle>Record what was decided at a general assembly.</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (minuteError()) {
+          <p class="error" role="alert">{{ minuteError() }}</p>
+        }
+        <app-minute-form
+          [members]="sortedMembers()"
+          [saving]="savingMinute()"
+          (save)="addMinute(association, $event)"
+          (cancelled)="closeMinuteForm()"
+        />
+      </mat-card-content>
+    </mat-card>
+  }
+
   @if (!canSeeMinutes()) {
     <p class="empty">Only members can read the minutes. Join the association to see them.</p>
   } @else if (minutes().length === 0) {

@@ -24,6 +24,23 @@ table {
   width: 100%;
 }
 
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 32px 0 8px;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.minute-form-card {
+  margin-bottom: 12px;
+}
+
 .minutes {
   display: grid;
   gap: 12px;

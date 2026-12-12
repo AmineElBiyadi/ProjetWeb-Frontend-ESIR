@@ -33,3 +33,10 @@ export interface Minute {
   associationId: number;
   voters: User[];
 }
+
+export interface MinuteInput {
+  content: string;
+  date: string;          // "dd/mm/yyyy"
+  idAssociation: number;
+  idVoters: number[];
+}

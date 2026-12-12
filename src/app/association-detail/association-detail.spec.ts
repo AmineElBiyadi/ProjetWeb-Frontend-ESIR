@@ -5,6 +5,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { AssociationDetail } from './association-detail';
 import { AssociationService } from '../services/association';
+import { MinuteService } from '../services/minute';
 import { TokenStorageService } from '../services/token-storage.service';
 import { Association } from '../models/association';
 import { adminToken, userToken } from '../testing/fake-jwt';
@@ -21,6 +22,7 @@ describe('AssociationDetail', () => {
     leave: vi.fn(),
     transferOwnership: vi.fn(),
   };
+  const minuteServiceMock = { create: vi.fn() };
   const dialogMock = { open: vi.fn() };
 
   const club = (): Association => ({
@@ -41,6 +43,7 @@ describe('AssociationDetail', () => {
       providers: [
         provideRouter([]),
         { provide: AssociationService, useValue: associationServiceMock },
+        { provide: MinuteService, useValue: minuteServiceMock },
         { provide: MatDialog, useValue: dialogMock },
       ],
     }).compileComponents();
@@ -60,6 +63,9 @@ describe('AssociationDetail', () => {
         .map((label) => label.textContent!.trim())
         .join(''),
     );
+
+  const newMinuteButton = (element: HTMLElement) =>
+    [...element.querySelectorAll('button')].find((button) => button.textContent?.includes('New minute'));
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -123,6 +129,52 @@ describe('AssociationDetail', () => {
       await component.deleteAssociation(component.association()!);
       expect(associationServiceMock.delete).not.toHaveBeenCalled();
     });
+
+    it('should open the minute form from the New minute button', async () => {
+      const element = await setup(userToken(2));
+      expect(element.querySelector('app-minute-form')).toBeNull();
+
+      newMinuteButton(element)!.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(element.querySelector('app-minute-form')).not.toBeNull();
+      expect(newMinuteButton(element)).toBeUndefined();
+    });
+
+    it('should add a minute, reload the minutes and close the form', async () => {
+      await setup(userToken(2));
+      component.showMinuteForm.set(true);
+      minuteServiceMock.create.mockResolvedValue({ id: 8 });
+
+      await component.addMinute(component.association()!, {
+        date: '01/12/2026',
+        content: 'New members welcomed',
+        idVoters: [2, 3],
+      });
+
+      expect(minuteServiceMock.create).toHaveBeenCalledWith({
+        date: '01/12/2026',
+        content: 'New members welcomed',
+        idVoters: [2, 3],
+        idAssociation: 1,
+      });
+      expect(associationServiceMock.getMinutes).toHaveBeenCalledTimes(2);
+      expect(component.showMinuteForm()).toBe(false);
+    });
+
+    it('should keep the form open and show the server message when the minute is refused', async () => {
+      await setup(userToken(2));
+      component.showMinuteForm.set(true);
+      minuteServiceMock.create.mockRejectedValue(
+        new HttpErrorResponse({ status: 400, error: { message: 'Invalid minute date: 31/02/2026' } }),
+      );
+
+      await component.addMinute(component.association()!, { date: '31/02/2026', content: 'x', idVoters: [2] });
+
+      expect(component.minuteError()).toBe('Invalid minute date: 31/02/2026');
+      expect(component.showMinuteForm()).toBe(true);
+    });
   });
 
   describe('as a simple member', () => {
@@ -131,6 +183,7 @@ describe('AssociationDetail', () => {
       expect(element.textContent).toContain('Budget voted');
       expect(buttonLabels(element)).toEqual(['Leave']);
       expect(element.textContent).not.toContain('Transfer the presidency');
+      expect(newMinuteButton(element)).toBeUndefined();
     });
 
     it('should leave after confirmation', async () => {
@@ -191,6 +244,7 @@ describe('AssociationDetail', () => {
       expect(buttonLabels(element)).toEqual(['Delete', 'Edit']);
       expect(associationServiceMock.getMinutes).toHaveBeenCalledWith(1);
       expect(element.querySelector('td a')?.getAttribute('href')).toBe('/users/2');
+      expect(newMinuteButton(element)).toBeDefined();
     });
   });
 

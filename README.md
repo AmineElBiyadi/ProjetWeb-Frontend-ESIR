@@ -40,6 +40,7 @@ L'application a trois profils :
 | Modifier le nom, ajouter des membres (recherche par id, prénom ou nom), en retirer | `/associations/:id/edit` |
 | Donner ou changer les rôles des membres (trésorier, secrétaire…) | `/associations/:id/edit` |
 | Transmettre la présidence à un autre membre | `/associations/:id` |
+| Rédiger un procès-verbal : date de l'assemblée, contenu, votants choisis parmi les membres | `/associations/:id` |
 | Supprimer l'association (avec confirmation) | `/associations/:id` |
 
 ### Administrateur seulement
@@ -175,7 +176,7 @@ Une fois connecté, on arrive sur la liste des associations : on peut en rejoind
 npx ng test --watch=false
 ```
 
-130 tests unitaires et d'intégration (Vitest), qui couvrent les services, les composants
+142 tests unitaires et d'intégration (Vitest), qui couvrent les services, les composants
 (affichage selon le profil : utilisateur, membre, président, administrateur), les guards,
 l'intercepteur HTTP et la configuration des routes.
 
@@ -194,7 +195,7 @@ Tout le reste (routage, formulaires, HTTP, signals) est fourni par Angular.
 ```
 src/app/
 ├── models/           interfaces TypeScript (User, Association, Minute…)
-├── services/         accès à l'API : api-helper, user, association, role, token-storage
+├── services/         accès à l'API : api-helper, user, association, role, minute, token-storage
 ├── interceptors/     token.interceptor — ajoute le JWT, redirige vers /login en cas de 401
 ├── guards/           authGuard (connecté), guestGuard (login, inscription), adminGuard (/users), userGuard (/profile, création d'association)
 ├── layout/           cadre des pages connectées : barre de navigation + <router-outlet>
@@ -203,6 +204,7 @@ src/app/
 ├── login/ register/  connexion et création de compte
 ├── users-list/ user-detail/ user-create/
 ├── associations-list/ association-detail/ association-form/
+├── minute-form/      formulaire d'un procès-verbal (date, votants, contenu), sur la page d'une association
 ├── profile/
 └── testing/          fake-jwt — faux tokens utilisateur / administrateur pour les tests
 ```

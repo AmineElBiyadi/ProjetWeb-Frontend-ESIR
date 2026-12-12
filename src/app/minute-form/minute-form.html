@@ -1,0 +1,45 @@
+<form [formGroup]="form" (ngSubmit)="submit()" class="minute-form">
+  <div class="row">
+    <mat-form-field appearance="outline" class="date">
+      <mat-label>Assembly date</mat-label>
+      <input matInput type="date" formControlName="date" />
+      @if (form.controls.date.hasError('required')) {
+        <mat-error>Date is required.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="voters">
+      <mat-label>Voters</mat-label>
+      <mat-select formControlName="voterIds" multiple>
+        <mat-select-trigger>{{ voterCount() }} of {{ members().length }} members</mat-select-trigger>
+        @for (member of members(); track member.id) {
+          <mat-option [value]="member.id">{{ member.firstname }} {{ member.name }}</mat-option>
+        }
+      </mat-select>
+      <mat-hint>Members who voted at the assembly.</mat-hint>
+      @if (form.controls.voterIds.hasError('required')) {
+        <mat-error>Choose at least one voter.</mat-error>
+      }
+    </mat-form-field>
+  </div>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Content</mat-label>
+    <textarea
+      matInput
+      formControlName="content"
+      rows="4"
+      placeholder="Decisions and motions voted at the assembly"
+    ></textarea>
+    @if (form.controls.content.hasError('required') || form.controls.content.hasError('pattern')) {
+      <mat-error>Content is required.</mat-error>
+    }
+  </mat-form-field>
+
+  <div class="actions">
+    <button mat-button type="button" (click)="cancelled.emit()">Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : 'Add minute' }}
+    </button>
+  </div>
+</form>
