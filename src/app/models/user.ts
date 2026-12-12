@@ -5,3 +5,10 @@ export interface User {
   age: number;
   password?: string;
 }
+
+export interface UserInput {
+  firstname: string;
+  lastname: string;
+  age: number;
+  password?: string;
+}
