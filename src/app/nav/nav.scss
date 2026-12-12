@@ -1,0 +1,18 @@
+mat-toolbar {
+  gap: 8px;
+  background-color: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+.brand {
+  font-weight: 500;
+  margin-right: 16px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.active {
+  background-color: var(--mat-sys-secondary-container);
+}
