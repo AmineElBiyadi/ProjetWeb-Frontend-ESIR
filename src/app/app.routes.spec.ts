@@ -53,4 +53,15 @@ describe('App routes', () => {
     expect(page.querySelector('app-user-create')).not.toBeNull();
     expect(page.querySelector('app-user-detail')).toBeNull();
   });
+
+  it('should open the form for /associations/new, not the detail page', async () => {
+    TestBed.inject(TokenStorageService).save('abc');
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/associations/new');
+    harness.detectChanges();
+
+    const page = harness.routeNativeElement as HTMLElement;
+    expect(page.querySelector('app-association-form')).not.toBeNull();
+    expect(page.querySelector('app-association-detail')).toBeNull();
+  });
 });
